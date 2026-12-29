@@ -13,6 +13,10 @@ const CLASSES = Object.freeze({
   FIGHTER: 5,
 });
 
+const PROFESSIONS = Object.freeze({
+  LUMBERJACK: 1,
+});
+
 const LUMBERJACK_ITEMS = Object.freeze({
   // LVL 1
   TWIG_CLUMPS: 1,
@@ -34,6 +38,7 @@ const LUMBERJACK_ITEMS = Object.freeze({
 const Constants = Object.freeze({
   RACES,
   CLASSES,
+  PROFESSIONS,
   LUMBERJACK_ITEMS,
 });
 

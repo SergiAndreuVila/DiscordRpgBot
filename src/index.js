@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const { Client, GatewayIntentBits, MessageFlags } = require("discord.js");
+const Constants = require("./constants.js");
 const Player = require("./Player");
 const utilities = require("./utilities.js");
 
@@ -15,6 +16,7 @@ const client = new Client({
 const playersByOwner = new Map();
 
 function getPlayer(userId) {
+  if (userId === null || userId === undefined) return null;
   return playersByOwner.get(userId.toString()) ?? null;
 }
 
@@ -67,7 +69,50 @@ async function handleNewCharacter(interaction) {
   return safeReply(interaction, "Character created");
 }
 
-  
+async function handleSetProfession(interaction) {
+  const owner = interaction.user.id.toString();
+  const currentPlayer = getPlayer(owner);
+
+  if (!currentPlayer) {
+    return safeReply(interaction, {
+      content: "You must create a character first",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const professionId = interaction.options.getNumber("profession");
+  const validIds = Constants.PROFESSIONS
+    ? Object.values(Constants.PROFESSIONS)
+    : [];
+
+  if (professionId === null || !validIds.includes(professionId)) {
+    return safeReply(interaction, {
+      content: "Invalid profession selection.",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  let changed = false;
+  try {
+    changed = currentPlayer.assignProfession(professionId);
+  } catch (error) {
+    console.error("Error assigning profession:", error);
+    return safeReply(interaction, {
+      content: "Could not assign that profession.",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const professionName = currentPlayer.getProfessionName();
+  const message = changed
+    ? `Profession set to **${professionName}** (profession XP reset to 0).`
+    : `You already have **${professionName}** assigned.`;
+
+  return safeReply(interaction, {
+    content: message,
+    flags: MessageFlags.Ephemeral,
+  });
+}
 
 async function handleMyCharacter(interaction) {
   const currentPlayer = getPlayer(interaction.user.id);
@@ -88,6 +133,13 @@ async function handleStartWorking(interaction) {
   if (!currentPlayer) {
     return safeReply(interaction, {
       content: "You must create a character first",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  if (currentPlayer.professionId === null || currentPlayer.professionId === undefined) {
+    return safeReply(interaction, {
+      content: "You don't have a profession yet. Use /set-profession first.",
       flags: MessageFlags.Ephemeral,
     });
   }
@@ -115,6 +167,7 @@ async function handleOpenBackpack(interaction) {
 
 const commandHandlers = {
   "new-character": handleNewCharacter,
+  "set-profession": handleSetProfession,
   "my-character": handleMyCharacter,
   "start-working": handleStartWorking,
   "open-backpack": handleOpenBackpack,

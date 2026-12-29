@@ -3,7 +3,7 @@ require("dotenv").config();
 const { REST, Routes, ApplicationCommandOptionType } = require("discord.js");
 const Constants = require("./constants.js");
 
-const { RACES, CLASSES } = Constants;
+const { RACES, CLASSES, PROFESSIONS } = Constants;
 
 const commands = [
   {
@@ -39,6 +39,21 @@ const commands = [
           { name: "Wizard", value: CLASSES.WIZARD },
           { name: "Cleric", value: CLASSES.CLERIC },
           { name: "Fighter", value: CLASSES.FIGHTER },
+        ],
+      },
+    ],
+  },
+  {
+    name: "set-profession",
+    description: "Select or change your character's profession",
+    options: [
+      {
+        name: "profession",
+        description: "Select a profession",
+        type: ApplicationCommandOptionType.Number,
+        required: true,
+        choices: [
+          { name: "Lumberjack", value: PROFESSIONS.LUMBERJACK },
         ],
       },
     ],
