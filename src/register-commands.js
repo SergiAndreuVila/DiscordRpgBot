@@ -1,104 +1,81 @@
 require("dotenv").config();
 
 const { REST, Routes, ApplicationCommandOptionType } = require("discord.js");
+const Constants = require("./constants.js");
 
-
-const  Constants = require('./constants.js');
+const { RACES, CLASSES } = Constants;
 
 const commands = [
-{
+  {
     name: "new-character",
-    description:"create a new character",
-    options:[
+    description: "Create a new character",
+    options: [
       {
         name: "character-name",
-        description: "character name",
+        description: "Character name",
         type: ApplicationCommandOptionType.String,
         required: true,
       },
       {
         name: "race",
-        description: "select a race",
+        description: "Select a race",
         type: ApplicationCommandOptionType.Number,
+        required: true,
         choices: [
-          {
-            name: "Dwarf",
-            value: Constants.DWARF,
-          },
-          {
-            name: "Elf",
-            value: Constants.ELF,
-          },
-          {
-            name: "Halfling",
-            value: Constants.HALFLING,
-          },
-          {
-            name: "Human",
-            value: Constants.HUMAN,
-          },
+          { name: "Dwarf", value: RACES.DWARF },
+          { name: "Elf", value: RACES.ELF },
+          { name: "Halfling", value: RACES.HALFLING },
+          { name: "Human", value: RACES.HUMAN },
         ],
-        required:true,
       },
       {
-        name:"class",
-        description: "select a class",
+        name: "class",
+        description: "Select a class",
         type: ApplicationCommandOptionType.Number,
-        choices:[
-          {
-            name: "Barbarian",
-            value: Constants.BARBARIAN,
-          },
-          {
-            name: "Rogue",
-            value: Constants.ROGUE,
-          },
-          {
-            name: "Wizard",
-            value: Constants.WIZARD,
-          },
-          {
-            name: "Cleric",
-            value: Constants.CLERIC,
-          },
-          
-          {
-            name: "Foghter",
-            value: Constants.FIGHTER,
-          },
-
+        required: true,
+        choices: [
+          { name: "Barbarian", value: CLASSES.BARBARIAN },
+          { name: "Rogue", value: CLASSES.ROGUE },
+          { name: "Wizard", value: CLASSES.WIZARD },
+          { name: "Cleric", value: CLASSES.CLERIC },
+          { name: "Fighter", value: CLASSES.FIGHTER },
         ],
-      }
+      },
     ],
   },
   {
-    name:"my-character",
-    description: "get your character information"
+    name: "my-character",
+    description: "Get your character information",
   },
   {
-    name:"start-working",
-    description:"start working at your designed job"
+    name: "start-working",
+    description: "Start working at your designated job",
   },
   {
-    name:"open-backpack",
-    description:"let's see waths inside"
+    name: "open-backpack",
+    description: "Let's see what's inside",
   },
 ];
 
-const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
+const { TOKEN, CLIENT_ID, GUILD_ID } = process.env;
+
+if (!TOKEN || !CLIENT_ID || !GUILD_ID) {
+  console.error("Missing required env vars: TOKEN, CLIENT_ID, or GUILD_ID.");
+  process.exit(1);
+}
+
+const rest = new REST({ version: "10" }).setToken(TOKEN);
 
 (async () => {
   try {
-    console.log("registering slash commands");
+    console.log("Registering slash commands...");
     await rest.put(
-      Routes.applicationGuildCommands(
-        process.env.CLIENT_ID,
-        process.env.GUILD_ID
-      ),
+      Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID),
       { body: commands }
     );
-    console.log("slash commands were registered successfully");
+    console.log("Slash commands were registered successfully.");
   } catch (error) {
-    console.log(`There was an error: ${error}`);
+    console.error("There was an error registering slash commands:", error);
+    process.exitCode = 1;
   }
 })();

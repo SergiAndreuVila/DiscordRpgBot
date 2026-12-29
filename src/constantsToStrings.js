@@ -1,18 +1,18 @@
 const Constants = require("./constants.js");
 
 const RACE_LABELS = new Map([
-  [Constants.RACES?.DWARF ?? Constants.DWARF, "Dwarf"],
-  [Constants.RACES?.ELF ?? Constants.ELF, "Elf"],
-  [Constants.RACES?.HALFLING ?? Constants.HALFLING, "Halfling"],
-  [Constants.RACES?.HUMAN ?? Constants.HUMAN, "Human"],
+  [Constants.RACES.DWARF, "Dwarf"],
+  [Constants.RACES.ELF, "Elf"],
+  [Constants.RACES.HALFLING, "Halfling"],
+  [Constants.RACES.HUMAN, "Human"],
 ]);
 
 const CLASS_LABELS = new Map([
-  [Constants.CLASSES?.BARBARIAN ?? Constants.BARBARIAN, "Barbarian"],
-  [Constants.CLASSES?.ROGUE ?? Constants.ROGUE, "Rogue"],
-  [Constants.CLASSES?.WIZARD ?? Constants.WIZARD, "Wizard"],
-  [Constants.CLASSES?.CLERIC ?? Constants.CLERIC, "Cleric"],
-  [Constants.CLASSES?.FIGHTER ?? Constants.FIGHTER, "Fighter"],
+  [Constants.CLASSES.BARBARIAN, "Barbarian"],
+  [Constants.CLASSES.ROGUE, "Rogue"],
+  [Constants.CLASSES.WIZARD, "Wizard"],
+  [Constants.CLASSES.CLERIC, "Cleric"],
+  [Constants.CLASSES.FIGHTER, "Fighter"],
 ]);
 
 function mapConstant(map, value, domain) {
