@@ -35,10 +35,6 @@ const Constants = Object.freeze({
   RACES,
   CLASSES,
   LUMBERJACK_ITEMS,
-  // Alias planos temporales para no romper register-commands.js hasta actualizarlo
-  ...RACES,
-  ...CLASSES,
-  ...LUMBERJACK_ITEMS,
 });
 
 module.exports = Constants;
