@@ -1,42 +1,56 @@
 function returnPlayer(players, userId) {
-  let player;
-
-  try {
-    for (let i = 0; i < players.length; i++) {
-      if (players[i].owner === userId) {
-        player = players[i];
-        break;
-      }
-    }
-    return player;
-  } catch (error) {
+  if (!Array.isArray(players) || userId === undefined || userId === null) {
     return null;
   }
-};
+
+  const targetOwner = userId.toString();
+
+  for (const player of players) {
+    if (player && player.owner === targetOwner) {
+      return player;
+    }
+  }
+
+  return null;
+}
 
 function printItems(itemsToPrint, action) {
-  const itemCount = {};
+  const label = action || "items";
 
-  itemsToPrint.forEach(item => {
-    const itemName = item.name;
-    if (itemCount[itemName]) {
-      itemCount[itemName]++;
-    } else {
-      itemCount[itemName] = 1;
-    }
-  });
-  let resultString = `${action}:\n`;
-  for (const itemName in itemCount) {
-    resultString += `${itemCount[itemName]} - ${itemName} \n`;
+  if (!Array.isArray(itemsToPrint) || itemsToPrint.length === 0) {
+    return `${label}: none`;
   }
-  return resultString;
-};
+
+  const itemCounts = new Map();
+
+  for (const item of itemsToPrint) {
+    if (!item || !item.name) continue;
+    itemCounts.set(item.name, (itemCounts.get(item.name) ?? 0) + 1);
+  }
+
+  if (itemCounts.size === 0) {
+    return `${label}: none`;
+  }
+
+  const lines = [`${label}:`];
+  for (const [itemName, count] of itemCounts.entries()) {
+    lines.push(`${count} - ${itemName}`);
+  }
+
+  return lines.join("\n");
+}
 
 function getRandomItemId(availableItemIds) {
+  if (!Array.isArray(availableItemIds) || availableItemIds.length === 0) {
+    return null;
+  }
+
   const randomIndex = Math.floor(Math.random() * availableItemIds.length);
   return availableItemIds[randomIndex];
 }
 
 module.exports = {
-  returnPlayer,printItems, getRandomItemId
+  returnPlayer,
+  printItems,
+  getRandomItemId,
 };
