@@ -1,85 +1,137 @@
 require("dotenv").config();
 
-const { Client, IntentsBitField } = require("discord.js");
+const { Client, GatewayIntentBits, MessageFlags } = require("discord.js");
 const Player = require("./Player");
 const utilities = require("./utilities.js");
 
 const client = new Client({
   intents: [
-    IntentsBitField.Flags.Guilds,
-    IntentsBitField.Flags.GuildMembers,
-    IntentsBitField.Flags.GuildMessages,
-    IntentsBitField.Flags.MessageContent,
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
   ],
 });
 
-var players = [];
+// Almacén temporal en memoria hasta introducir persistencia (Map<userId, Player>)
+const playersByOwner = new Map();
 
-client.on("ready", (c) => {
+function getPlayer(userId) {
+  return playersByOwner.get(userId.toString()) ?? null;
+}
+
+async function safeReply(interaction, payload) {
+  const options =
+    typeof payload === "string" ? { content: payload } : payload;
+
+  if (interaction.replied || interaction.deferred) {
+    return interaction.followUp(options);
+  }
+  return interaction.reply(options);
+}
+
+client.once("clientReady", (c) => {
   console.log(`${c.user.tag} is online`);
 });
 
 client.on("messageCreate", (message) => {
-  if (!message.author.bot) {
-    if (message.content === "hello") {
-      message.reply("hello");
-    }
+  if (message.author.bot) return;
+
+  if (message.content === "hello") {
+    message.reply("hello").catch(console.error);
   }
 });
 
-client.on("interactionCreate", (interaction) => {
+async function handleNewCharacter(interaction) {
+  const owner = interaction.user.id.toString();
+
+  if (getPlayer(owner)) {
+    return safeReply(interaction, {
+      content: "You already have a character.",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const name = interaction.options.getString("character-name")?.trim();
+  const race = interaction.options.getString("race")?.trim();
+  const playerClass = interaction.options.getString("class")?.trim();
+
+  if (!name || !race || !playerClass) {
+    return safeReply(interaction, {
+      content: "Error creating character. Please provide all required information.",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const player = new Player(owner, name, race, playerClass, null);
+  playersByOwner.set(owner, player);
+
+  return safeReply(interaction, "Character created");
+}
+
+async function handleMyCharacter(interaction) {
+  const currentPlayer = getPlayer(interaction.user.id);
+
+  if (!currentPlayer) {
+    return safeReply(interaction, {
+      content: "You must create a character first",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  return safeReply(interaction, currentPlayer.getAllInformationAsString());
+}
+
+async function handleStartWorking(interaction) {
+  const currentPlayer = getPlayer(interaction.user.id);
+
+  if (!currentPlayer) {
+    return safeReply(interaction, {
+      content: "You must create a character first",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const itemsObtained = currentPlayer.goToWork();
+  return safeReply(
+    interaction,
+    utilities.printItems(itemsObtained, "items obtained")
+  );
+}
+
+async function handleOpenBackpack(interaction) {
+  const currentPlayer = getPlayer(interaction.user.id);
+
+  if (!currentPlayer) {
+    return safeReply(interaction, {
+      content: "You must create a character first",
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const backpackItems = currentPlayer.getItems();
+  return safeReply(interaction, utilities.printItems(backpackItems, "you have"));
+}
+
+const commandHandlers = {
+  "new-character": handleNewCharacter,
+  "my-character": handleMyCharacter,
+  "start-working": handleStartWorking,
+  "open-backpack": handleOpenBackpack,
+};
+
+client.on("interactionCreate", async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
-  if (interaction.commandName === "new-character") {
-    try {
-      const owner = interaction.user.id.toString();
-      const nameOption = interaction.options.get("character-name");
-      const raceOption = interaction.options.get("race");
-      const classOption = interaction.options.get("class");
+  const handler = commandHandlers[interaction.commandName];
+  if (!handler) return;
 
-      if (!nameOption || !raceOption || !classOption) {
-        throw new Error("Missing required options");
-      }
-
-      const player = new Player(
-        owner,
-        nameOption.value,
-        raceOption.value,
-        classOption.value,
-        1 // 1 job is temporary for testing
-      );
-
-      players.push(player);
-      interaction.reply("Character created");
-    } catch (error) {
-      console.error(error);
-      interaction.reply(
-        "Error creating character. Please provide all required information."
-      );
-    }
-  }
-
-  if (interaction.commandName === "my-character") {
-    const currentPlayer = utilities.returnPlayer(players, interaction.user.id);
-
-    if (currentPlayer === null) {
-      interaction.reply("You must create a character first");
-    } else {
-      interaction.reply(currentPlayer.getAllInformationAsString());
-    }
-  }
-
-  if (interaction.commandName === "start-working") {
-    let curretPlayer = utilities.returnPlayer(players, interaction.user.id);
-
-    let itemsObtained = curretPlayer.goToWork();
-    interaction.reply(utilities.printItems(itemsObtained, "items obtained"));
-  }
-
-  if (interaction.commandName === "open-backpack") {
-    let curretPlayer = utilities.returnPlayer(players, interaction.user.id);
-    let backpackItems = curretPlayer.getItems();
-    interaction.reply(utilities.printItems(backpackItems, "you have"));
+  try {
+    await handler(interaction);
+  } catch (error) {
+    console.error(`Error in /${interaction.commandName}:`, error);
+    await safeReply(interaction, {
+      content: "An unexpected error occurred while running this command.",
+      flags: MessageFlags.Ephemeral,
+    }).catch(console.error);
   }
 });
 
