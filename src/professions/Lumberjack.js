@@ -5,10 +5,10 @@ const Constants = require("../constants.js");
 const utilities = require("../utilities");
 
 const LEVEL_1_ITEM_IDS = Object.freeze([
-  Constants.LUMBERJACK_ITEMS?.TWIG_CLUMPS ?? Constants.TWIG_CLUMPS,
-  Constants.LUMBERJACK_ITEMS?.FRESH_SAPLINGS ?? Constants.FRESH_SAPLINGS,
-  Constants.LUMBERJACK_ITEMS?.PINE_CONES ?? Constants.PINE_CONES,
-  Constants.LUMBERJACK_ITEMS?.RUSTIC_BARK ?? Constants.RUSTIC_BARK,
+  Constants.LUMBERJACK_ITEMS.TWIG_CLUMPS,
+  Constants.LUMBERJACK_ITEMS.FRESH_SAPLINGS,
+  Constants.LUMBERJACK_ITEMS.PINE_CONES,
+  Constants.LUMBERJACK_ITEMS.RUSTIC_BARK,
 ]);
 
 class Lumberjack extends Profession {
