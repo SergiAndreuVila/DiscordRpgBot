@@ -1,47 +1,57 @@
 const Profession = require("./Profession");
-const Item = require("../items/Item.js")
-const items = require("../items/lumberjackItems.js")
-const Constants = require("../constants.js")
-const utilities =require("../utilities");
+const Item = require("../items/Item.js");
+const items = require("../items/lumberjackItems.js");
+const Constants = require("../constants.js");
+const utilities = require("../utilities");
 
-class Lumberjack extends Profession{
+const LEVEL_1_ITEM_IDS = Object.freeze([
+  Constants.LUMBERJACK_ITEMS?.TWIG_CLUMPS ?? Constants.TWIG_CLUMPS,
+  Constants.LUMBERJACK_ITEMS?.FRESH_SAPLINGS ?? Constants.FRESH_SAPLINGS,
+  Constants.LUMBERJACK_ITEMS?.PINE_CONES ?? Constants.PINE_CONES,
+  Constants.LUMBERJACK_ITEMS?.RUSTIC_BARK ?? Constants.RUSTIC_BARK,
+]);
 
-      constructor(professionId, name, description){
-            super(professionId,name,description)
-            this.name= 'Lumberjack'
+class Lumberjack extends Profession {
+  constructor(professionId, name = "Lumberjack", description = "Harvests timber from trees.") {
+    super(professionId, name, description);
+    this.name = "Lumberjack";
+  }
+
+  getLevelFromExperience(professionExperience = 0) {
+    const xp = Number.isFinite(professionExperience) ? Math.max(0, professionExperience) : 0;
+    return Math.floor(xp / 250) + 1;
+  }
+
+  getAvailableItemsByLevel(professionLvl) {
+    switch (professionLvl) {
+      case 1:
+      default:
+        return [...LEVEL_1_ITEM_IDS];
+    }
+  }
+
+  startWorking(professionExperience = 0) {
+    const resourceAmount =
+      typeof this.amountOfResources === "function"
+        ? this.amountOfResources(professionExperience)
+        : this.amoutOfResources(professionExperience);
+
+    const level = this.getLevelFromExperience(professionExperience);
+    const availableItemIds = this.getAvailableItemsByLevel(level);
+    const itemsObtained = [];
+
+    for (let i = 0; i < resourceAmount; i++) {
+      const itemId = utilities.getRandomItemId(availableItemIds);
+      if (itemId === null || itemId === undefined) continue;
+
+      const item = Item.getItemById(itemId, items.lumberjackItemsLevel_1);
+      if (item) {
+        itemsObtained.push(item);
       }
+    }
 
-      getAvaliableItemsByLevel(professionLvl){
-            let availableItems=[]
-            switch (professionLvl) {
-                  case 1:
-                        availableItems.push(Constants.TWIG_CLUMPS)
-                        availableItems.push(Constants.FRESH_SAPLINGS)
-                        availableItems.push(Constants.PINE_CONES)
-                        availableItems.push(Constants.RUSTIC_BARK)
-                        break;
-            
-                  default:
-                        break;
-            }
-            return availableItems;
-      }
-
-      startWorking(professionExperience){
-          let itemAmount=this.amoutOfResources( professionExperience);
-          let itemsObtained=[]
-          const availableItemIds = this.getAvaliableItemsByLevel(1);
-          
-
-          for (let index = 0; index < itemAmount; index++) {
-            itemsObtained.push(Item.getItemById(utilities.getRandomItemId(availableItemIds),items.lumberjackItemsLevel_1));
-            
-          }
-
-          return itemsObtained;
-      }
-
-     
-
+    return itemsObtained;
+  }
 }
+
 module.exports = Lumberjack;

@@ -1,20 +1,25 @@
 class Profession {
-  professionId;
-  name;
-  description;
+  constructor(professionId, name, description = "") {
+    if (professionId === undefined || professionId === null || !name) {
+      throw new Error("Profession requires professionId and name.");
+    }
 
-  constructor(professionId, name, description) {
     this.professionId = professionId;
     this.name = name;
     this.description = description;
   }
 
-  amoutOfResources( professionExperience) {
-    let quantity = 0;
-    if (professionExperience <= 1000) {
-      quantity = Math.floor(Math.random() * 5) + 1;
+  amountOfResources(professionExperience = 0) {
+    const xp = Number.isFinite(professionExperience)
+      ? Math.max(0, professionExperience)
+      : 0;
+
+    if (xp <= 1000) {
+      return Math.floor(Math.random() * 5) + 1;
     }
-    return quantity;
+
+    // Escalado provisional para no dejar a 0 a jugadores veteranos
+    return Math.floor(Math.random() * 5) + 3;
   }
 }
 
