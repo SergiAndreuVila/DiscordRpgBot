@@ -51,10 +51,10 @@ async function handleNewCharacter(interaction) {
   }
 
   const name = interaction.options.getString("character-name")?.trim();
-  const race = interaction.options.getString("race")?.trim();
-  const playerClass = interaction.options.getString("class")?.trim();
+  const race = interaction.options.getNumber("race");
+  const playerClass = interaction.options.getNumber("class");
 
-  if (!name || !race || !playerClass) {
+  if (!name || race === null || playerClass === null) {
     return safeReply(interaction, {
       content: "Error creating character. Please provide all required information.",
       flags: MessageFlags.Ephemeral,
@@ -66,6 +66,8 @@ async function handleNewCharacter(interaction) {
 
   return safeReply(interaction, "Character created");
 }
+
+  
 
 async function handleMyCharacter(interaction) {
   const currentPlayer = getPlayer(interaction.user.id);
