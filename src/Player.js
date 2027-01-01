@@ -1,5 +1,9 @@
 const formatter = require("./constantsToStrings.js");
-const Lumberjack = require("./professions/Lumberjack.js");
+const {
+  hasProfession,
+  getProfessionMeta,
+  createProfession,
+} = require("./professions/professionRegistry.js");
 
 class Player {
   constructor(owner, name, race, playerClass, profession = null) {
@@ -11,55 +15,62 @@ class Player {
     this.name = name;
     this.race = race;
     this.class = playerClass;
-    this.profession = this.#normalizeProfession(profession);
 
+    this.professionId = null;
+    this.professionExperience = 0;
     this.level = 1;
     this.playerExperience = 0;
-    this.professionExperience = 0;
     this.items = [];
+
+    if (profession !== null && profession !== undefined) {
+      this.assignProfession(profession);
+    }
   }
 
-  #normalizeProfession(profession) {
-    if (!profession) return null;
-    if (typeof profession === "object" && typeof profession.startWorking === "function") {
-      return profession;
+  assignProfession(professionId, { resetExperience = true } = {}) {
+    if (!hasProfession(professionId)) {
+      throw new Error(`Unknown profession id: ${String(professionId)}`);
     }
-    if (profession === "lumberjack" || profession === 1) {
-      return new Lumberjack(1, "Lumberjack", "Harvests timber from trees.");
+
+    const changed = this.professionId !== professionId;
+    this.professionId = professionId;
+
+    if (changed && resetExperience) {
+      this.professionExperience = 0;
     }
-    return null;
+
+    return changed;
   }
 
-  assignProfession(profession) {
-    if (this.profession) {
-      return false;
+  getProfessionName() {
+    if (this.professionId === null || this.professionId === undefined) {
+      return "None";
     }
-    const normalized = this.#normalizeProfession(profession);
-    if (!normalized) {
-      return false;
-    }
-    this.profession = normalized;
-    return true;
+    const meta = getProfessionMeta(this.professionId);
+    return meta ? meta.name : "None";
   }
 
   getAllInformationAsString() {
-    const professionName = this.profession ? this.profession.name : "None";
-
     return [
       `Name: ${this.name}`,
       `Race: ${formatter.raceToString(this.race)}`,
       `Class: ${formatter.classToString(this.class)}`,
-      `Profession: ${professionName}`,
+      `Profession: ${this.getProfessionName()}`,
       `Level: ${this.level}`,
     ].join("\n");
   }
 
   goToWork() {
-    if (!this.profession) {
+    if (this.professionId === null || this.professionId === undefined) {
       return [];
     }
 
-    const itemsObtained = this.profession.startWorking(this.professionExperience);
+    const profession = createProfession(this.professionId);
+    if (!profession || typeof profession.startWorking !== "function") {
+      return [];
+    }
+
+    const itemsObtained = profession.startWorking(this.professionExperience);
     if (!Array.isArray(itemsObtained) || itemsObtained.length === 0) {
       return [];
     }
